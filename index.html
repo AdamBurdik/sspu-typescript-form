@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Big-O Growth Explorer</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+  <style type="text/tailwindcss">
+    @layer base {
+      * { @apply box-border; }
+      body { @apply m-0 bg-zinc-950 font-sans text-zinc-100 antialiased; }
+      h1 { @apply text-2xl font-semibold tracking-tight sm:text-3xl; }
+      h2 { @apply text-base font-semibold tracking-tight; }
+      button, input, select { font: inherit; }
+      [hidden] { display: none !important; }
+    }
+
+    @layer components {
+      .wrap { @apply mx-auto max-w-6xl px-4 py-8 sm:px-6; }
+      .layout { @apply mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-[310px_minmax(0,1fr)]; }
+      .box { @apply rounded-xl border border-zinc-800 bg-zinc-900 p-5; }
+      label.field-label { @apply mb-1 block text-xs font-medium text-zinc-400; }
+      input[type="text"], select { @apply w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100; }
+      input:focus-visible, select:focus-visible, button:focus-visible { @apply outline-2 outline-offset-2 outline-cyan-400; }
+      .btn { @apply cursor-pointer rounded-lg border-0 px-3.5 py-2 text-sm font-medium transition-colors; }
+      .btn-add { @apply mt-3 w-full bg-cyan-500 text-zinc-950 hover:bg-cyan-400; }
+      .btn-muted { @apply bg-zinc-800 text-zinc-200 hover:bg-zinc-700; }
+      .btn-remove { @apply bg-zinc-800/80 px-2.5 py-1 text-xs text-zinc-400 hover:bg-red-950 hover:text-red-200; }
+      .chart-box { @apply relative h-[400px] w-full; }
+      .curves { @apply mt-5 grid gap-2 sm:grid-cols-2; }
+      .curve-item { @apply flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm; }
+      .dot { @apply h-2.5 w-2.5 shrink-0 rounded-full; }
+      .status { @apply mt-3 min-h-4 text-xs text-zinc-400; }
+    }
+  </style>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>Big-O Growth Explorer</h1>
+      <p class="mt-1 text-sm text-zinc-400">Plot complexity curves, toggle individual algorithms, and switch scales.</p>
+    </header>
+
+    <div class="layout">
+      <section class="box" aria-label="Add algorithm">
+        <h2 class="mb-4">Add Algorithm</h2>
+        <form id="algo-form">
+          <div class="mb-3">
+            <label for="algo-name" class="field-label">Name</label>
+            <input id="algo-name" type="text" placeholder="e.g. Quick Sort" maxlength="60" required>
+          </div>
+
+          <div>
+            <label for="algo-complexity" class="field-label">Complexity</label>
+            <select id="algo-complexity">
+              <option value="O(1)">O(1) constant</option>
+              <option value="O(log n)">O(log n) logarithmic</option>
+              <option value="O(n)">O(n) linear</option>
+              <option value="O(n log n)" selected>O(n log n) linearithmic</option>
+              <option value="O(n^2)">O(n^2) quadratic</option>
+              <option value="O(2^n)">O(2^n) exponential</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-add">Add Curve</button>
+        </form>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="box" aria-label="Complexity chart">
+        <div class="mb-4 flex flex-wrap items-end justify-between gap-4">
+          <div class="flex flex-wrap items-end gap-4">
+            <div>
+              <label for="view-mode" class="field-label">Graph View</label>
+              <select id="view-mode">
+                <option value="linear">Operations (linear)</option>
+                <option value="log">Log10 operations</option>
+                <option value="time">Estimated time (ms at 10^8 ops/s)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="max-n" class="field-label">Max n: <span id="max-n-value">20</span></label>
+              <input id="max-n" type="range" min="5" max="100" step="1" value="20" class="w-36 cursor-pointer accent-cyan-400">
+            </div>
+          </div>
+
+          <button id="toggle-all" type="button" class="btn btn-muted">Hide all</button>
+        </div>
+
+        <div class="chart-box">
+          <canvas id="growth-chart"></canvas>
+        </div>
+
+        <div id="curve-list" class="curves"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

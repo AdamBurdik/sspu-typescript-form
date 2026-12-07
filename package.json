@@ -1,0 +1,13 @@
+{
+  "name": "zadani-bmi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BMI kalkulačka – výukový TypeScript projekt",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
